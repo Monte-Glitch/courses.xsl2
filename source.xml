@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0"
+    xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+
+  <xsl:output method="xml" encoding="UTF-8" indent="yes"/>
+  <xsl:strip-space elements="*"/>
+
+  <xsl:template match="/">
+    <items>
+      <xsl:apply-templates
+          select="//*[text()[contains(., 'пишет:')]]"/>
+    </items>
+  </xsl:template>
+
+  <xsl:template match="*">
+    <xsl:variable name="line"
+        select="normalize-space(string(text()[contains(., 'пишет:')][1]))"/>
+
+    <item>
+      <xsl:attribute name="id">
+        <xsl:number
+            level="any"
+            count="*[text()[contains(., 'пишет:')]]"/>
+      </xsl:attribute>
+
+      <xsl:attribute name="parentid">
+        <xsl:choose>
+          <xsl:when test="ancestor::*[text()[contains(., 'пишет:')]]">
+            <xsl:for-each
+                select="ancestor::*[text()[contains(., 'пишет:')]][1]">
+              <xsl:number
+                  level="any"
+                  count="*[text()[contains(., 'пишет:')]]"/>
+            </xsl:for-each>
+          </xsl:when>
+          <xsl:otherwise>0</xsl:otherwise>
+        </xsl:choose>
+      </xsl:attribute>
+
+      <xsl:attribute name="author">
+        <xsl:value-of
+            select="normalize-space(substring-before($line, 'пишет:'))"/>
+      </xsl:attribute>
+
+      <xsl:value-of
+          select="normalize-space(substring-after($line, 'пишет:'))"/>
+    </item>
+  </xsl:template>
+
+</xsl:stylesheet>
